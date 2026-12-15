@@ -4,6 +4,7 @@ import { isSensorScreens } from "@/lib/measures";
 import { getArtist, getDeviceByMac, getDeviceByPairCode, setArtistName } from "@/lib/deviceStore";
 import { getSession, setSession } from "@/lib/session";
 import { ensureSessionProfile } from "@/lib/artistDirectory";
+import { isOwned } from "@/lib/deviceToken";
 import {
   checkRateLimit, isBlacklisted,
   getIP, tooManyRequests, forbidden,
@@ -45,6 +46,13 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           { error: "Aucun device avec cette adresse MAC." },
           { status: 404 }
+        );
+      // La MAC n'est PAS un secret (elle circule en clair dans chaque trame Wi-Fi de la carte) : elle ne sert qu'à appairer une carte qui
+      // n'appartient encore à personne. Pour une carte appairée, elle aurait ouvert le profil du propriétaire et tous ses écrans (15/12/2026).
+      if (isOwned(device))
+        return NextResponse.json(
+          { error: "Cet appareil est déjà associé à un profil. Utilise son code d'appairage (étiquette de la carte, ou Mon profil → Gérer → Accès)." },
+          { status: 403 }
         );
     } else {
       return NextResponse.json({ error: "pairCode ou mac requis" }, { status: 400 });

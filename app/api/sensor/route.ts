@@ -10,7 +10,8 @@ import { redis } from "@/lib/redis";
 import { getDevice, writeDeviceKey } from "@/lib/deviceStore";
 import { checkRateLimit, getIP, tooManyRequests } from "@/lib/rateLimit";
 import { filterPublic, publicKindsOf } from "@/lib/measurePrivacy";
-import { sessionOwnsDevice } from "@/lib/session";
+import { sessionOwnsDevice, sessionSecret } from "@/lib/session";
+import { acceptsDeviceCredential } from "@/lib/deviceToken";
 import {
   MEASURE_KEEP, MEASURE_PRESENCE_REFRESH_MS, MEASURE_TTL_SEC, clampHours, decodeMeasures, encodeMeasure, measGateKey, measKey, measureKindsOf, MEASURE_INDEX_KEY, measureMinIntervalSec, parseMeasureBatch, MEASURE_KIND_IDS, summarize, type Measure,
 } from "@/lib/measures";
@@ -35,7 +36,8 @@ async function POST_(req: NextRequest) {
 
     // Appareil inconnu OU code faux : même réponse 403 (aucune énumération ; le firmware se ré-inscrit)
     const device = await getDevice(deviceId);
-    if (!device || device.pairCode !== pairCode) return NextResponse.json({ error: "appareil inconnu ou code invalide" }, { status: 403 });
+    // Code exact OU jeton machine (ce que /api/register rend à une carte appairée, lib/deviceToken.ts) : HMAC local, 0 commande Redis de plus
+    if (!device || !(await acceptsDeviceCredential(device, pairCode, sessionSecret()))) return NextResponse.json({ error: "appareil inconnu ou code invalide" }, { status: 403 });
     const kinds = measureKindsOf(device);
     if (kinds.length === 0) return NextResponse.json({ error: "cet appareil ne déclare aucun capteur" }, { status: 400 });
     if (!device.artistId && !device.artistName) return NextResponse.json({ error: "appareil non appairé" }, { status: 403 });

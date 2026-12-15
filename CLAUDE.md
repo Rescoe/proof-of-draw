@@ -380,6 +380,8 @@ route `/api/candidate-clip` (ticket HMAC `CLIP_TICKET_SECRET`), mode `ANIM_V3_MO
 
 **Station de monitoring R4 (26/10/2026)** : `arduino_uno_r4/pod_uno_r4_station` (`r4env-1.0`, DHT22 + SGP40 + TFT 1,8″ local), grandeur serveur `voc` (SGP40 brut, `lib/measures.ts`) ; COMPILÉE + pilote testé hôte, JAMAIS flashée ; capteur seul (ni vote, ni OTA). `docs/STATION_MONITORING_R4_2026_10_26.md`. Le TFT 1,8″ ESP8266 est archivé (rien supprimé) : `docs/ARCHIVE_TFT18_ESP8266_2026_10_26.md` ; DHT22 de `dev_VIRBQRV1` muet, hors firmware : `docs/DIAGNOSTIC_TFT18_DHT22_BOUCLE_WDT_2026_10_26.md`.
 
+**Accès aux appareils durci (15/12/2026)** : `docs/DURCISSEMENT_ACCES_APPAREILS_2026_12_15.md`. `/api/register` ne rend JAMAIS le code d'appairage d'une carte appairée : il rend un **jeton machine** (`lib/deviceToken.ts`, HMAC, même format) accepté par `/api/sensor` et refusé par `/api/onboard` ; la MAC seule n'ouvre plus une carte appairée ; code tiré par `crypto.getRandomValues` ; `pair:{code}` sans expiration une fois appairé. Le code d'appairage est la clé de récupération du propriétaire (étiquette collée sur la carte) : ne jamais le renvoyer à un appelant qui ne prouve que la MAC. Conséquence : la commande série `ONBOARD` d'une carte déjà appairée n'affiche plus un code utilisable.
+
 ### Demandes différées — règle de suivi
 
 `docs/A_FAIRE_PETITES_MODIFS.md` est la liste vivante des petites modifications demandées pendant un autre chantier. **Toute demande qu'on ne traite pas tout de suite y est inscrite avant de continuer** (date, formulation, état) ; on la coche avec le commit quand elle est faite, et on relit la liste à la fin de chaque chantier. Ne jamais ignorer une demande sans la consigner.

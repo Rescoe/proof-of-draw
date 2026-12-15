@@ -20,6 +20,7 @@
 | `SUIVI_CANARI_MULTIBWR_EN_ATTENTE_2026_10_29.md` | canari Multibwr publié, carte hors ligne : état, contrôles à la reconnexion, verdict à compléter |
 | `LOT_MULTIBWR_MIGRATION_2026_10_29.md` | multiscreen e-ink BWR + OLED + DHT22 (`multibwr-2.1`) : construction, migration OTA signée non publiée, protocole du canari |
 | `LIAISON_DURABLE_ET_RATTRAPAGE_2026_11_04.md` | récupération durable du profil/appareils et rattrapage manuel borné des œuvres manquées ; coûts Redis et limites exactes |
+| `DURCISSEMENT_ACCES_APPAREILS_2026_12_15.md` | register ne rend plus le code d'une carte appairée (jeton machine), MAC seule refusée pour une carte appairée, code cryptographique et sans expiration : étiquette de récupération collée sur la carte |
 | `DIAGNOSTIC_MULTISCREEN_USB_2026_11_04.md` | KAD6PKC4 : causes OTA/vote, vote v2 statique prouvé en 2.11, Soft WDT encore ouvert ; état distinct de T46 |
 | `RELEASE_MULTIBWR_2_3_PREPAREE_2026_11_04.md` | T46HBXG1 : release séquence 21 ciblée, signée en staging, non publiée et non prouvée sur carte |
 | `INVENTAIRE_LOCAL_A_PRESERVER_2026_10_29.md` | inventaire de l'ancien checkout et des artefacts à trier sans perte |

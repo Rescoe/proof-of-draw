@@ -14,6 +14,8 @@ import { redis } from "@/lib/redis";
 import { parseSceneCapability } from "@/lib/scene/delivery";
 import { isSensorScreens, measureKindsOf, parseDeclaredSensors, MEASURE_INDEX_KEY } from "@/lib/measures";
 import { parseVoteCaps } from "@/lib/voteCapability";
+import { registerPairCodeField } from "@/lib/deviceToken";
+import { sessionSecret } from "@/lib/session";
 
 // TTL du Set de pool = durée de vie max d'un device inactif
 // Si un device ne se re-register pas pendant 48h son entrée device: expire,
@@ -134,7 +136,9 @@ async function POST_(req: NextRequest) {
 
     return NextResponse.json({
       deviceId:   device.deviceId,
-      pairCode:   device.pairCode,
+      // Carte appairée : JETON machine, jamais le code (lib/deviceToken.ts). La MAC n'est pas secrète : sans ce garde-fou, quiconque la captait
+      // obtenait ici le code, donc le profil du propriétaire et tous ses écrans via /api/onboard. Non appairée : le vrai code (affiché en QR).
+      pairCode:   await registerPairCodeField(device, sessionSecret()),
       canvasUrl:  `${host}/draw/${device.deviceId}/${primaryScreen}`,
       paired:     !!device.artistName,
       artistName: device.artistName ?? null,

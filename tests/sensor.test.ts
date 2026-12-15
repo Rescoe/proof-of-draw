@@ -98,7 +98,7 @@ test("QUORUM : un capteur n'entre ni dans devices:all ni dans les pools ; l'onbo
 
 test("ROUTE /api/sensor : code + capteur déclaré + appairé exigés AVANT l'anti-rafale SET NX, écriture en un pipeline, présence rare, lecture privée/publique bornée", () => {
   const r = read("app/api/sensor/route.ts");
-  const iDev = r.indexOf("getDevice(deviceId)"), iPair = r.indexOf("device.pairCode !== pairCode"), iKinds = r.indexOf("kinds.length === 0"), iApp = r.indexOf("appareil non appairé");
+  const iDev = r.indexOf("getDevice(deviceId)"), iPair = r.indexOf("acceptsDeviceCredential(device, pairCode, sessionSecret())"), iKinds = r.indexOf("kinds.length === 0"), iApp = r.indexOf("appareil non appairé");
   const iGate = r.indexOf("{ nx: true, ex: minSec }"), iPush = r.indexOf(".lpush(key"), iWrite = r.indexOf("writeDeviceKey(device)");
   assert.ok(iDev > 0 && iDev < iPair && iPair < iKinds && iKinds < iApp && iApp < iGate && iGate < iPush && iPush < iWrite, "ordre : appareil, code, capteur, appairé, anti-rafale, écriture, présence");
   assert.match(r, /\.lpush\(key, [\s\S]*?\)\.ltrim\(key, 0, MEASURE_KEEP - 1\)\.expire\(key, MEASURE_TTL_SEC\)\.sadd\(MEASURE_INDEX_KEY, deviceId\)\.exec\(\)/);

@@ -14,6 +14,7 @@ import { participatesInVoteNetwork } from "@/lib/voteCapability";
 import { summarizePool, type PoolSummary } from "@/lib/electorate";
 import { isValidatorNode, type VoteCap } from "@/lib/voteCapability";
 import { isResponsiveVoter } from "@/lib/quorumResponsive";
+import { isOwned, randomPairCode } from "@/lib/deviceToken";
 
 export interface Device {
   deviceId:   string;
@@ -195,11 +196,9 @@ function generateDeviceId(): string {
   return "dev_" + Math.random().toString(36).slice(2, 10).toUpperCase();
 }
 
+// Le code d'appairage est une clé d'accès au profil : aléa cryptographique (lib/deviceToken.ts), jamais Math.random (prévisible). Même alphabet, 8 caractères.
 function generatePairCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const part = (n: number) =>
-    Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-  return `${part(4)}${part(4)}`;
+  return randomPairCode();
 }
 
 export function toPublicDevice(d: Device): PublicDevice {
@@ -255,7 +254,12 @@ async function saveDevice(device: Device): Promise<void> {
     redis.set(deviceKey(device.deviceId), JSON.stringify(device), { ex: ttl }),
     // La MAC est l'identité durable de l'ESP : jamais d'expiration (voir registerDevice)
     redis.set(macKey(device.mac), device.deviceId),
-    redis.set(pairKey(device.pairCode), device.deviceId, { ex: ttl }),
+    // Carte appairée : le code est la clé de récupération de son propriétaire (étiquette collée sur la carte, 15/12/2026) → jamais d'expiration.
+    // Avant, il expirait après 90 j : la présence (pull, mesures) ne réécrit que device:{id} (writeDeviceKey), donc une carte qui ne redémarrait
+    // pas pendant 90 j perdait son code. Retirée par rotatePairCode / releaseDevice / deleteDevice. Aucune commande de plus.
+    isOwned(device)
+      ? redis.set(pairKey(device.pairCode), device.deviceId)
+      : redis.set(pairKey(device.pairCode), device.deviceId, { ex: ttl }),
   ]);
 }
 
